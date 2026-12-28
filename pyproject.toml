@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flaky-test-detective"
+version = "1.0.0"
+description = "Analyse JUnit XML reports across CI runs to find flaky tests, stability scores and always-failing tests."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Riasat Ali" }]
+keywords = ["qa", "testing", "automation", "sqa"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.scripts]
+flaky-test-detective = "flaky_test_detective.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Riasat87/flaky-test-detective"
+Repository = "https://github.com/Riasat87/flaky-test-detective"
+
+[tool.setuptools.packages.find]
+where = ["src"]

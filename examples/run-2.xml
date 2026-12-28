@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="regression" tests="4">
+  <testcase classname="LoginTests" name="test_valid_login" time="0.55">
+    <failure message="Timeout waiting for dashboard">selenium timeout</failure>
+  </testcase>
+  <testcase classname="LoginTests" name="test_locked_account" time="0.29"/>
+  <testcase classname="CartTests" name="test_checkout_total" time="1.22"/>
+  <testcase classname="SearchTests" name="test_filter_by_price" time="0.91">
+    <failure message="Expected 12 results, got 0">assertion</failure>
+  </testcase>
+</testsuite>

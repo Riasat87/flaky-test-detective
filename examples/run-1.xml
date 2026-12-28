@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="regression" tests="4">
+  <testcase classname="LoginTests" name="test_valid_login" time="0.42"/>
+  <testcase classname="LoginTests" name="test_locked_account" time="0.31"/>
+  <testcase classname="CartTests" name="test_checkout_total" time="1.18"/>
+  <testcase classname="SearchTests" name="test_filter_by_price" time="0.87"/>
+</testsuite>
