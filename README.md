@@ -72,3 +72,5 @@ Standard library only, Python 3.10+.
   a test first started flipping in.
 
 MIT license.
+
+More on regression and flaky tests at [QA Developer Daily](https://qadeveloperdaily.com/articles/smoke-vs-sanity-vs-regression-testing), where I write daily QA notes for freshers.
