@@ -1,20 +1,15 @@
 # Flaky Test Detective
 
-[![CI](https://github.com/Riasat87/flaky-test-detective/actions/workflows/ci.yml/badge.svg)](https://github.com/Riasat87/flaky-test-detective/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+Every automation tester knows this test: it passes, then fails, then passes
+again with no code change in between. After a few rounds of clicking re-run,
+nobody trusts the pipeline anymore.
 
-Flaky tests quietly destroy trust in a CI pipeline: the build goes red,
-someone clicks "re-run", and real bugs slip through. **Flaky Test
-Detective** compares JUnit XML reports from several CI runs and tells you
-exactly which tests flip between pass and fail — ranked by a flakiness
-score, with pass rate and average duration.
+One test report cannot tell you a test is flaky. You need the same test
+across several runs. This tool reads JUnit XML reports from multiple CI runs
+(pytest, Selenium, Appium, JUnit and TestNG all produce this format) and
+works out which tests keep flipping between pass and fail.
 
-Works with reports from **pytest, Selenium, Appium, JUnit, TestNG** and
-any other runner that emits JUnit XML. Python standard library only.
-
-## Quick start
+## Try it
 
 ```bash
 git clone https://github.com/Riasat87/flaky-test-detective.git
@@ -23,7 +18,9 @@ cd flaky-test-detective
 PYTHONPATH=src python -m flaky_test_detective analyze "examples/run-*.xml"
 ```
 
-```text
+The examples folder has three sample runs. Two tests flip in them:
+
+```
 Analysed 3 report file(s), 4 unique test(s).
 Flaky: 2 | Always failing: 0
 
@@ -32,77 +29,46 @@ flaky            0.67    67%    3  SearchTests::test_filter_by_price
 flaky            0.67    67%    3  LoginTests::test_valid_login
 stable           0.00   100%    3  CartTests::test_checkout_total
 stable           0.00   100%    3  LoginTests::test_locked_account
-
-Fix these first (highest flakiness):
-  - SearchTests::test_filter_by_price
-  - LoginTests::test_valid_login
 ```
 
-Optional install (adds the `flaky-test-detective` command):
+## How the score works
 
-```bash
-pip install -e .
-flaky-test-detective analyze "reports/*.xml" --format markdown
-```
+Flakiness goes from 0.0 to 1.0. A test that always passes or always fails
+scores 0. A test that passes half the time and fails half the time scores
+1.0 — a coin flip, the worst kind. Skipped runs do not count towards the
+pass rate, otherwise a test that is skipped most of the time could look
+healthy.
 
-## How it classifies tests
+Tests are grouped into four classes: `stable`, `flaky`, `always_failing`
+(never passed, so probably a real bug, not flakiness) and `skipped`.
+Average duration is tracked too, because a slow flaky test costs more than
+a fast one.
 
-| Class | Meaning |
-| --- | --- |
-| `stable` | Passed in every decided run |
-| `flaky` | Passed in some runs, failed/errored in others |
-| `always_failing` | Never passed — a real bug or broken test, not flakiness |
-| `skipped` | Never produced a verdict |
-
-**Flakiness score** ranges from `0.0` (always the same result) to `1.0`
-(passes and fails equally often — a coin flip). Skipped runs are excluded
-from the pass rate so a frequently skipped test cannot hide.
-
-## Use it as a CI gate
-
-Exit codes: `0` within budget, `1` too many flaky tests, `2` bad input.
-
-```bash
-# Fail the build if more than 2 flaky tests exist
-PYTHONPATH=src python -m flaky_test_detective analyze "reports/*.xml" --max-flaky 2
-```
-
-Generate the input reports with pytest:
+## In CI
 
 ```bash
 pytest --junitxml=reports/run-$GITHUB_RUN_NUMBER.xml
+PYTHONPATH=src python -m flaky_test_detective analyze "reports/*.xml" --max-flaky 2
 ```
 
-## Safety details
+Exit code 1 when the number of flaky tests is above the budget you set, so
+the build can fail on it. `--format json` and `--format markdown` are there
+if you want the report in a pull request.
 
-- Report files larger than 10 MB are refused instead of hanging the job.
-- A malformed duration never discards a test verdict.
-- The same file passed twice (directly and via glob) is counted once.
-- Invalid XML fails loudly with exit code `2`, never silently as "0 tests".
-
-## Run the tests
+## Tests
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-## Project structure
+Standard library only, Python 3.10+.
 
-```text
-src/flaky_test_detective/
-  analyzer.py   # JUnit parsing, aggregation, scoring, report renderers
-  cli.py        # argparse CLI with glob support and CI exit codes
-tests/          # unittest suite (also runs under pytest)
-examples/       # three sample CI run reports with two flaky tests
-```
+## Notes
 
-## Author
+- Reports bigger than 10 MB are refused. That is deliberate, a report that
+  large usually means something else went wrong.
+- Passing the same file twice does not count it as two runs.
+- Still to do: read pytest's JSON report format as well, and show which run
+  a test first started flipping in.
 
-**Riasat Ali** — SQA Automation / Associate QA Engineer
-(Selenium, Appium, Postman/REST, JMeter).
-GitHub: [@Riasat87](https://github.com/Riasat87) ·
-LinkedIn: [riasat-nazir](https://www.linkedin.com/in/riasat-nazir)
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT license.
